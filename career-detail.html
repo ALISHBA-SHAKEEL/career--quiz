@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Alishba Dream Path — Career Detail</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="brand">Alishba Dream Path</div>
+  <div class="nav">
+    <a href="index.html">Home</a>
+    <a href="quiz.html">Quiz</a>
+    <a href="careers.html">Careers</a>
+    <a href="about.html">About</a>
+  </div>
+</header>
+
+<div class="container">
+  <div id="detail" class="card">
+    <h2 id="title"></h2>
+    <p id="desc" style="color:var(--muted)"></p>
+    <pre id="full" class="career-full"></pre>
+    <div style="margin-top:12px;">
+      <a class="btn-primary" id="retake" href="quiz.html">Retake Quiz</a>
+      <a href="careers.html" style="margin-left:12px;color:var(--muted)">Back to careers</a>
+    </div>
+  </div>
+</div>
+
+<footer class="footer">&copy; 2025 Alishba Dream Path</footer>
+
+<script src="data.js"></script>
+<script>
+  function qs(name){ return new URLSearchParams(location.search).get(name); }
+  const id = parseInt(qs('id') || '0',10);
+  const data = window.DP;
+  const career = data.careers.find(c=>c.id === id);
+  if(career){
+    document.getElementById('title').innerText = career.name;
+    document.getElementById('desc').innerText = career.desc;
+    document.getElementById('full').innerText = career.detail || "Details not available.";
+  } else {
+    document.getElementById('title').innerText = "Career not found";
+    document.getElementById('desc').innerText = "";
+    document.getElementById('full').innerText = "No data for requested career ID.";
+  }
+</script>
+</body>
+</html>

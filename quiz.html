@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Alishba Dream Path — Quiz</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="brand">Alishba Dream Path</div>
+  <div class="nav">
+    <a href="index.html">Home</a>
+    <a href="quiz.html">Quiz</a>
+    <a href="careers.html">Careers</a>
+    <a href="about.html">About</a>
+  </div>
+</header>
+
+<div class="container">
+  <div id="quiz-card" class="card">
+    <h2 id="q-title">Career Quiz</h2>
+    <p id="q-text" style="font-size:1.15rem;color:var(--muted)"></p>
+
+    <div class="quiz-controls">
+      <button class="btn-yes" id="yesBtn">YES</button>
+      <button class="btn-no" id="noBtn">NO</button>
+    </div>
+
+    <div class="progress">
+      <div id="progressBar"></div>
+    </div>
+  </div>
+
+  <div id="result-card" class="card" style="display:none;">
+    <h2>Your Top Career Matches</h2>
+    <div id="result-list" class="result-list"></div>
+
+    <div style="margin-top:14px">
+      <button class="btn-primary" id="retakeBtn">Retake Quiz</button>
+      <a href="careers.html" style="margin-left:12px;color:var(--muted)">Browse all careers</a>
+    </div>
+
+    <p style="margin-top:12px;color:var(--muted)">💡 Remember: Skills can be learned. Passion and effort matter.</p>
+  </div>
+</div>
+
+<footer class="footer">&copy; 2025 Alishba Dream Path</footer>
+
+<script src="data.js"></script>
+<script>
+  // Use DP from data.js
+  const DP = window.DP;
+  const careers = JSON.parse(JSON.stringify(DP.careers)); // clone to allow modifying scores
+  const questions = DP.questions;
+  const weights = DP.weights;
+
+  let current = 0;
+  let answers = Array(questions.length).fill(0);
+
+  const qText = document.getElementById('q-text');
+  const progressBar = document.getElementById('progressBar');
+  const resultCard = document.getElementById('result-card');
+  const quizCard = document.getElementById('quiz-card');
+  const resultList = document.getElementById('result-list');
+
+  function showQuestion(){
+    qText.innerText = `Q${current+1}: ${questions[current]}`;
+    progressBar.style.width = `${Math.round((current / questions.length)*100)}%`;
+  }
+
+  document.getElementById('yesBtn').onclick = ()=>{ answers[current]=1; nextQ(); }
+  document.getElementById('noBtn').onclick = ()=>{ answers[current]=0; nextQ(); }
+
+  function nextQ(){
+    current++;
+    if(current < questions.length){
+      showQuestion();
+    } else {
+      finishQuiz();
+    }
+  }
+
+  function finishQuiz(){
+    // reset scores
+    for(let i=0;i<careers.length;i++) careers[i].score = 0;
+
+    for(let i=0;i<questions.length;i++){
+      if(answers[i] === 1){
+        for(let j=0;j<careers.length;j++){
+          careers[j].score += (weights[i] && weights[i][j]) ? weights[i][j] : 0;
+        }
+      }
+    }
+
+    // sort by score desc (clone array to not mutate DP)
+    const sorted = careers.slice().sort((a,b)=> (b.score||0) - (a.score||0));
+
+    // show top 3 that have score > 0 (if none, show top 3 anyway)
+    resultList.innerHTML = '';
+    let shown = 0;
+    for(let i=0;i<sorted.length && shown < 3; i++){
+      const c = sorted[i];
+      // show even zero-scored if no positive matches, but prefer >0
+      if(c.score > 0 || i < 3){
+        shown++;
+        const div = document.createElement('div');
+        div.className = 'career-card';
+        div.innerHTML = `<h3>${shown}. ${c.name} <small style="color:var(--muted)">(Score: ${c.score || 0})</small></h3>
+                         <p>${c.desc}</p>
+                         <a class="view-detail" href="career-detail.html?id=${c.id}">View Details</a>
+                         <div id="detail-${c.id}" class="career-full" style="display:none;"></div>`;
+        resultList.appendChild(div);
+      }
+    }
+
+    // toggle UI
+    quizCard.style.display = 'none';
+    resultCard.style.display = 'block';
+    progressBar.style.width = '100%';
+    // store last result to localStorage so careers.html can read if needed
+    localStorage.setItem('lastResult', JSON.stringify(sorted.slice(0,10)));
+  }
+
+  document.getElementById('retakeBtn').onclick = ()=>{
+    // reset
+    current = 0;
+    answers = Array(questions.length).fill(0);
+    for(let i=0;i<careers.length;i++) careers[i].score = 0;
+    resultCard.style.display = 'none';
+    quizCard.style.display = 'block';
+    progressBar.style.width = '0%';
+    showQuestion();
+    window.scrollTo({top:0, behavior:'smooth'});
+  };
+
+  // init
+  showQuestion();
+</script>
+</body>
+</html>
